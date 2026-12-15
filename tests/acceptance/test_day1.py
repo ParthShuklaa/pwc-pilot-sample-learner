@@ -8,6 +8,17 @@ def test_creates_valid_item():
     assert r["status"] == "PENDING" and r["id"]
 
 
+def test_rejects_missing_employee():
+    with pytest.raises(ValueError):
+        svc.create({"amount": 1200})
+
+
+def test_accepts_amount_at_limit():
+    r = svc.create({"employee": "E1", "amount": 50000})
+    assert r["amount"] == 50000
+    assert r["status"] == "PENDING" and r["id"]
+
+
 def test_rejects_non_positive_amount():
     with pytest.raises(ValueError):
         svc.create({"employee": "E1", "amount": 0})
@@ -16,3 +27,8 @@ def test_rejects_non_positive_amount():
 def test_rejects_amount_over_limit():
     with pytest.raises(ValueError):
         svc.create({"employee": "E1", "amount": 50001})
+
+""
+# Finding the gap in the test cases for the acceptance tests for Day 1.
+
+

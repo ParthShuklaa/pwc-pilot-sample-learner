@@ -13,9 +13,22 @@ def create(data):
     """Create a claim from {"employee": "E1", "amount": 1200}.
     Must: reject a missing employee, a non-positive amount, and an amount above LIMIT (ValueError).
     Returns the stored claim with an "id" and status "PENDING"."""
+    if not isinstance(data, dict):
+        raise ValueError("claim data is required")
+
+    employee = data.get("employee")
+    if not isinstance(employee, str) or not employee.strip():
+        raise ValueError("employee is required")
+
+    amount = data.get("amount")
+    if isinstance(amount, bool) or not isinstance(amount, (int, float)):
+        raise ValueError("amount must be positive and within the allowed limit")
+    if amount <= 0 or amount > LIMIT:
+        raise ValueError("amount must be positive and within the allowed limit")
+
     item = {"id": str(uuid.uuid4()), "employee": data.get("employee"),
-            "amount": data.get("amount"), "status": "PENDING"}
-    _DB[item["id"]] = item          # validation is still missing – that's Day 1's task
+            "amount": amount, "status": "PENDING"}
+    _DB[item["id"]] = item
     return item
 
 
